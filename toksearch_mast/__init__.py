@@ -17,10 +17,11 @@ Invocation
 **1. Python-side setup** (preferred for scripts and notebooks)::
 
     from toksearch_mast import setup_environment
-    setup_environment()          # sets MAST_ZARR_* and MAST_CATALOG_* vars
+    setup_environment()          # exports FDP_DEV_MAST_* for MastSignal
 
-    # Or specify the device explicitly (useful when multiple devices are
-    # installed in the same environment):
+    # This leaves the default device unchanged, so it is safe alongside
+    # other devices (e.g. d3d). To make mast the process-wide default
+    # instead, which also rewrites BEARER_TOKEN and the other raw names:
     setup_environment(device="mast")
 
 **2. CLI wrapper** (preferred when launching a subprocess)::

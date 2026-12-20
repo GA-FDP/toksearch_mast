@@ -11,7 +11,6 @@ fetches it. It is the MAST analogue of ``toksearch_d3d.D3dImasSignal`` /
 composition (FAIR MAST is already IMAS-native).
 """
 
-import os
 import zarr
 import xarray as xr
 from toksearch import Signal
