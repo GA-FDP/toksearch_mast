@@ -90,3 +90,19 @@ class TestNamespacedEnv(unittest.TestCase):
                "FDP_DEV_MAST_MAST_ZARR_ENDPOINT": "https://s3.echo.stfc.ac.uk"}
         with mock.patch.dict("os.environ", env, clear=True):
             MastSignal("summary/ip")
+
+
+class TestSetupEnvironmentShim(unittest.TestCase):
+    """The shim must not make mast the process-wide default device."""
+
+    def test_no_device_forced_when_none_given(self):
+        from toksearch_mast import setup_environment as shim
+        with mock.patch("fdp.setup_environment") as se:
+            shim()
+        se.assert_called_once_with()
+
+    def test_explicit_device_passes_through(self):
+        from toksearch_mast import setup_environment as shim
+        with mock.patch("fdp.setup_environment") as se:
+            shim(device="mast")
+        se.assert_called_once_with(device="mast")

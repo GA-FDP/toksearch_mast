@@ -16,7 +16,7 @@ The canonical toksearch_mast documentation lives in the package docstring.
 
 Access it with: `help(toksearch_mast)` or `python -c "help(toksearch_mast)"`
 
-Covers: the `mast` FDP device (`fdp run` / `setup_environment(device="mast")`),
+Covers: the `mast` FDP device (`fdp run` / `setup_environment()`),
 `MastSignal("group/signal")`, shot/metadata helpers (`list_shots`,
 `list_signals`), the public FAIR MAST Zarr store on STFC Echo S3 (no token),
 available level-2 diagnostic groups, and the seconds (not milliseconds) time

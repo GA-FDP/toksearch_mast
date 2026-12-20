@@ -8,7 +8,7 @@ an FDP device via the `fdp_schema.catalogs` entry point.
 from toksearch import Pipeline
 from toksearch_mast import MastSignal, list_shots, setup_environment
 
-setup_environment()  # device="mast"
+setup_environment()  # leaves the default device unchanged
 pipe = Pipeline([30421])
 pipe.fetch("ip", MastSignal("summary/ip"))
 for rec in pipe.compute_serial():

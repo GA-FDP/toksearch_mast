@@ -75,7 +75,7 @@ class MastSignal(ZarrSignal):
     """Fetch a FAIR MAST level-2 signal as a toksearch Signal.
 
     Connection details default to the FDP environment populated by
-    ``fdp run`` / ``setup_environment(device='mast')``: ``MAST_ZARR_BASE_URL``,
+    ``fdp run`` / ``setup_environment()``: ``MAST_ZARR_BASE_URL``,
     ``MAST_ZARR_PROTOCOL``, ``MAST_ZARR_ENDPOINT``,
     ``MAST_ZARR_FILE_NAME_FORMAT``.
 
