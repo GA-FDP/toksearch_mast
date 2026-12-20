@@ -55,3 +55,38 @@ class TestSetupEnvironmentMastContract(unittest.TestCase):
         # Public device: no token, no XRootD plumbing.
         assert "BEARER_TOKEN" not in os.environ
         assert "XRDCP_ALLOW_HTTP" not in os.environ
+
+
+from unittest import mock
+
+
+class TestNamespacedEnv(unittest.TestCase):
+    def test_namespaced_value_wins_over_raw(self):
+        from toksearch_mast.signal.mast import _mast_env
+        env = {"FDP_DEV_MAST_MAST_ZARR_BASE_URL": "s3://ns",
+               "MAST_ZARR_BASE_URL": "s3://raw"}
+        with mock.patch.dict("os.environ", env, clear=True):
+            self.assertEqual(_mast_env("MAST_ZARR_BASE_URL"), "s3://ns")
+
+    def test_raw_is_the_fallback(self):
+        from toksearch_mast.signal.mast import _mast_env
+        with mock.patch.dict("os.environ", {"MAST_ZARR_PROTOCOL": "s3"},
+                             clear=True):
+            self.assertEqual(_mast_env("MAST_ZARR_PROTOCOL"), "s3")
+            self.assertEqual(_mast_env("MAST_ZARR_ENDPOINT", "d"), "d")
+
+    def test_required_lookup_reads_the_namespace(self):
+        from toksearch_mast.signal.mast import _require_mast_env
+        with mock.patch.dict("os.environ",
+                             {"FDP_DEV_MAST_MAST_CATALOG_URL": "https://x"},
+                             clear=True):
+            self.assertEqual(_require_mast_env("MAST_CATALOG_URL"),
+                             "https://x")
+
+    def test_signal_built_from_the_namespace_only(self):
+        from toksearch_mast import MastSignal
+        env = {"FDP_DEV_MAST_MAST_ZARR_BASE_URL": "s3://mast/level2/shots",
+               "FDP_DEV_MAST_MAST_ZARR_PROTOCOL": "s3",
+               "FDP_DEV_MAST_MAST_ZARR_ENDPOINT": "https://s3.echo.stfc.ac.uk"}
+        with mock.patch.dict("os.environ", env, clear=True):
+            MastSignal("summary/ip")

@@ -17,17 +17,25 @@ _ENV_NOT_SET_HINT = (
 )
 
 
-def _require_mast_env(var):
-    """Return ``os.environ[var]``, or raise an actionable error if unset.
+_NAMESPACE = "FDP_DEV_MAST_"
 
-    Turns a bare ``KeyError`` into guidance pointing at ``setup_environment``
-    / ``fdp run`` (and the possibility of an older ``fdp`` that doesn't emit
-    the MAST contract).
-    """
-    try:
-        return os.environ[var]
-    except KeyError:
-        raise RuntimeError(_ENV_NOT_SET_HINT.format(var=var)) from None
+
+def _mast_env(var, default=None):
+    """The mast device's setting *var*: fdp's namespaced
+    ``FDP_DEV_MAST_<var>`` first (present whenever fdp has set up the
+    environment, whatever the default device), then the raw name."""
+    value = os.environ.get(_NAMESPACE + var)
+    if value is None:
+        value = os.environ.get(var, default)
+    return value
+
+
+def _require_mast_env(var):
+    """``_mast_env(var)``, or an actionable error if unset."""
+    value = _mast_env(var)
+    if value is None:
+        raise RuntimeError(_ENV_NOT_SET_HINT.format(var=var))
+    return value
 
 
 def _make_fs(protocol, endpoint=None):
@@ -93,9 +101,9 @@ class MastSignal(ZarrSignal):
                  base_url=None, protocol=None, endpoint=None,
                  time_in_ms=True):
         base_url = base_url or _require_mast_env("MAST_ZARR_BASE_URL")
-        protocol = protocol or os.environ.get("MAST_ZARR_PROTOCOL", "s3")
-        endpoint = endpoint or os.environ.get("MAST_ZARR_ENDPOINT")
-        fname = os.environ.get("MAST_ZARR_FILE_NAME_FORMAT", "{shot}.zarr")
+        protocol = protocol or _mast_env("MAST_ZARR_PROTOCOL", "s3")
+        endpoint = endpoint or _mast_env("MAST_ZARR_ENDPOINT")
+        fname = _mast_env("MAST_ZARR_FILE_NAME_FORMAT", "{shot}.zarr")
         self.time_in_ms = time_in_ms
         super().__init__(
             path=base_url,

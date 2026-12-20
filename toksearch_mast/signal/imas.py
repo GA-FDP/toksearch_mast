@@ -16,7 +16,7 @@ import zarr
 import xarray as xr
 from toksearch import Signal
 
-from .mast import _make_fs, _times_to_ms, _require_mast_env
+from .mast import _make_fs, _times_to_ms, _mast_env, _require_mast_env
 
 
 def _open_shot_group(base_url, file_name_format, protocol, endpoint, shot, group):
@@ -54,9 +54,9 @@ class MastImasSignal(Signal):
         self.with_units = fetch_units
         self.time_in_ms = time_in_ms
         self.base_url = base_url or _require_mast_env("MAST_ZARR_BASE_URL")
-        self.protocol = protocol or os.environ.get("MAST_ZARR_PROTOCOL", "s3")
-        self.endpoint = endpoint or os.environ.get("MAST_ZARR_ENDPOINT")
-        self.file_name_format = os.environ.get(
+        self.protocol = protocol or _mast_env("MAST_ZARR_PROTOCOL", "s3")
+        self.endpoint = endpoint or _mast_env("MAST_ZARR_ENDPOINT")
+        self.file_name_format = _mast_env(
             "MAST_ZARR_FILE_NAME_FORMAT", "{shot}.zarr")
         self.set_dims(dims)
 
@@ -105,9 +105,9 @@ def list_imas_paths(shot, ids=None):
     import pandas as pd
 
     base_url = _require_mast_env("MAST_ZARR_BASE_URL")
-    protocol = os.environ.get("MAST_ZARR_PROTOCOL", "s3")
-    endpoint = os.environ.get("MAST_ZARR_ENDPOINT")
-    fname = os.environ.get("MAST_ZARR_FILE_NAME_FORMAT", "{shot}.zarr")
+    protocol = _mast_env("MAST_ZARR_PROTOCOL", "s3")
+    endpoint = _mast_env("MAST_ZARR_ENDPOINT")
+    fname = _mast_env("MAST_ZARR_FILE_NAME_FORMAT", "{shot}.zarr")
 
     if ids is not None:
         groups = [ids]
