@@ -14,6 +14,7 @@ _MAST_KEYS = (
     "MAST_CATALOG_SHOTS_PATH",
     "MAST_CATALOG_SIGNALS_PATH",
 )
+_NS_KEYS = tuple("FDP_DEV_MAST_" + k for k in _MAST_KEYS)
 _GENERIC_KEYS = (
     "BEARER_TOKEN",
     "XRDCP_ALLOW_HTTP",
@@ -33,7 +34,7 @@ class TestSetupEnvironmentMastContract(unittest.TestCase):
         # Save and clear all keys we intend to assert on so that stale values
         # from earlier tests cannot produce false positives or false negatives.
         self._saved = {}
-        for k in _MAST_KEYS + _GENERIC_KEYS:
+        for k in _MAST_KEYS + _NS_KEYS + _GENERIC_KEYS:
             self._saved[k] = os.environ.pop(k, None)
 
     def tearDown(self):
@@ -45,16 +46,22 @@ class TestSetupEnvironmentMastContract(unittest.TestCase):
                 os.environ.pop(k, None)
 
     def test_setup_environment_populates_mast_contract(self):
-        # toksearch_mast is the only device installed in this env, so
-        # device auto-detects to 'mast'.
+        # The mast settings must reach the names MastSignal reads, whichever
+        # device is the default (FDP_DEV_MAST_<VAR> or the plain name).
+        from toksearch_mast.signal.mast import _mast_env
         setup_environment()
-        assert os.environ["MAST_ZARR_BASE_URL"] == "s3://mast/level2/shots"
-        assert os.environ["MAST_ZARR_PROTOCOL"] == "s3"
-        assert os.environ["MAST_ZARR_ENDPOINT"] == "https://s3.echo.stfc.ac.uk"
-        assert os.environ["MAST_CATALOG_URL"] == "https://mastapp.site"
+        assert _mast_env("MAST_ZARR_BASE_URL") == "s3://mast/level2/shots"
+        assert _mast_env("MAST_ZARR_PROTOCOL") == "s3"
+        assert _mast_env("MAST_ZARR_ENDPOINT") == "https://s3.echo.stfc.ac.uk"
+        assert _mast_env("MAST_CATALOG_URL") == "https://mastapp.site"
         # Public device: no token, no XRootD plumbing.
-        assert "BEARER_TOKEN" not in os.environ
-        assert "XRDCP_ALLOW_HTTP" not in os.environ
+        # (Plain names belong to the default device, which may be another
+        # one when d3d is installed, so check mast's own namespace.)
+        assert "FDP_DEV_MAST_BEARER_TOKEN" not in os.environ
+        assert "FDP_DEV_MAST_XRDCP_ALLOW_HTTP" not in os.environ
+        if os.environ.get("FDP_DEFAULT_DEVICE") in (None, "mast"):
+            assert "BEARER_TOKEN" not in os.environ
+            assert "XRDCP_ALLOW_HTTP" not in os.environ
 
 
 from unittest import mock
