@@ -1,6 +1,9 @@
 [workspace]
 name = "toksearch_mast"
-channels = ["ga-fdp", "conda-forge"]
+channels = ["conda-forge", "ga-fdp", "ga-fdp/label/staging"]
+# Staging carries newer builds of packages ga-fdp also has (toksearch, fdp,
+# fdp-schema); strict priority would never look past ga-fdp.
+channel-priority = "disabled"
 platforms = ["linux-64"]
 
 [dependencies]
