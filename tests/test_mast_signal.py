@@ -89,3 +89,20 @@ def test_time_in_ms_flag_stored():
             opted_out = MastSignal("summary/ip", time_in_ms=False)
     assert default.time_in_ms is True
     assert opted_out.time_in_ms is False
+
+
+def test_mast_classes_are_bound_to_mast():
+    from toksearch_mast.signal.imas import MastImasSignal
+    assert MastSignal.device == "mast"
+    assert MastImasSignal.device == "mast"
+
+
+def test_a_pipeline_of_mast_signals_reads_mast_under_a_d3d_default():
+    from toksearch import Pipeline
+    env = dict(_env(), FDP_DEFAULT_DEVICE="d3d",
+               FDP_DEV_MAST_MAST_ZARR_BASE_URL="s3://mast/level2/shots")
+    with mock.patch.dict(os.environ, env, clear=False):
+        with mock.patch("toksearch_mast.signal.mast._make_fs", return_value="FS"):
+            pipe = Pipeline([30421])
+            pipe.fetch("ip", MastSignal("summary/ip"))
+            assert pipe._settings.device == "mast"

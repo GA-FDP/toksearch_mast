@@ -44,6 +44,8 @@ class MastImasSignal(Signal):
             ``MAST_ZARR_*`` environment variables.
     """
 
+    device = "mast"
+
     def __init__(self, imas_path, dims=("times",), fetch_units=True,
                  base_url=None, protocol=None, endpoint=None,
                  time_in_ms=True):
